@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mosque Architecture | ASIA 328</title>
+    <meta name="description" content="ASIA 328 final project: designing a mosque inspired by women architects." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Manrope:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <!-- ============ NAV ============ -->
+    <header class="nav">
+      <a href="#top" class="nav__brand">
+        <span class="star" aria-hidden="true"></span>
+        ASIA 328
+      </a>
+      <nav class="nav__links">
+        <a href="#concept">Concept</a>
+        <a href="#inspirations">Inspirations</a>
+        <a href="#explore">Explore</a>
+        <a href="#features">Design</a>
+        <a href="#team">Team</a>
+      </nav>
+    </header>
+
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="top">
+      <div class="hero__pattern" aria-hidden="true"></div>
+      <div class="hero__inner">
+        <p class="eyebrow">ASIA 328 · Final Project</p>
+        <h1 class="hero__title">
+          <!-- TODO: replace with your mosque's name -->
+          A Mosque,<br /><em>Reimagined</em>
+        </h1>
+        <p class="hero__lede">
+          Designing a house of prayer through the work of women architects who have reshaped what a
+          mosque can be.
+        </p>
+        <div class="hero__cta">
+          <a class="btn btn--solid" href="#explore">Explore the model</a>
+          <a class="btn btn--ghost" href="#inspirations">Our inspirations</a>
+        </div>
+      </div>
+      <a href="#concept" class="hero__scroll" aria-label="Scroll down"></a>
+    </section>
+
+    <!-- ============ CONCEPT ============ -->
+    <section class="section" id="concept">
+      <div class="container two-col">
+        <div class="reveal">
+          <p class="eyebrow">01 · Concept</p>
+          <h2>Light, community, and openness</h2>
+        </div>
+        <div class="reveal">
+          <!-- TODO: replace with your group's concept statement -->
+          <p class="big">
+            Our mosque draws from the restraint of brick and light, the warmth of a shared courtyard, and
+            the conviction that sacred space should welcome everyone equally.
+          </p>
+          <p>
+            Placeholder text. Replace this with your group's design statement: the site, the community it
+            serves, and the ideas you took from each architect.
+          </p>
+        </div>
+      </div>
+      <div class="container principles">
+        <article class="principle reveal">
+          <span class="principle__num">i.</span>
+          <h3>Light as ornament</h3>
+          <p>Daylight filtered through screens and skylights instead of applied decoration.</p>
+        </article>
+        <article class="principle reveal">
+          <span class="principle__num">ii.</span>
+          <h3>Equal space</h3>
+          <p>Prayer spaces for women designed with the same dignity and quality as the main hall.</p>
+        </article>
+        <article class="principle reveal">
+          <span class="principle__num">iii.</span>
+          <h3>Rooted in place</h3>
+          <p>Local materials and climate shape the form instead of an imported template.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ INSPIRATIONS ============ -->
+    <section class="section section--tinted" id="inspirations">
+      <div class="container">
+        <div class="section__head reveal">
+          <p class="eyebrow">02 · Inspirations</p>
+          <h2>Women who designed the mosque anew</h2>
+        </div>
+        <div class="architects">
+          <article class="architect reveal">
+            <div class="architect__img" data-initials="MT"></div>
+            <div class="architect__body">
+              <p class="architect__meta">Bait Ur Rouf Mosque · Dhaka, Bangladesh</p>
+              <h3>Marina Tabassum</h3>
+              <p>
+                A domeless brick mosque lit by light wells and perforated walls. It won the Aga Khan Award
+                for Architecture in 2016.
+              </p>
+              <p class="architect__take"><strong>What we took:</strong> TODO</p>
+            </div>
+          </article>
+          <article class="architect reveal">
+            <div class="architect__img" data-initials="ZF"></div>
+            <div class="architect__body">
+              <p class="architect__meta">Şakirin Mosque · Istanbul, Türkiye</p>
+              <h3>Zeynep Fadıllıoğlu</h3>
+              <p>
+                Designed the interior of the Şakirin Mosque (2009), widely cited as the first mosque in
+                Türkiye designed by a woman.
+              </p>
+              <p class="architect__take"><strong>What we took:</strong> TODO</p>
+            </div>
+          </article>
+          <article class="architect reveal">
+            <div class="architect__img" data-initials="SD"></div>
+            <div class="architect__body">
+              <p class="architect__meta">Gargash Mosque · Dubai, UAE</p>
+              <h3>Sumaya Dabbagh</h3>
+              <p>
+                A contemporary mosque wrapped in a patterned concrete screen that diffuses light into the
+                prayer hall.
+              </p>
+              <p class="architect__take"><strong>What we took:</strong> TODO</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 3D EXPLORE ============ -->
+    <section class="section section--dark" id="explore">
+      <div class="container">
+        <div class="section__head reveal">
+          <p class="eyebrow">03 · Explore</p>
+          <h2>Walk through our mosque</h2>
+          <p class="section__sub">
+            Drag to orbit, scroll to zoom, or switch to walk mode to explore at eye level.
+          </p>
+        </div>
+      </div>
+
+      <div class="viewer reveal" id="viewer">
+        <canvas id="viewer-canvas"></canvas>
+        <div class="viewer__labels" id="viewer-labels"></div>
+
+        <div class="viewer__loading" id="viewer-loading">
+          <span class="spinner"></span>
+          <span id="viewer-loading-text">Loading model…</span>
+        </div>
+
+        <div class="viewer__toolbar">
+          <div class="seg" role="tablist" aria-label="View mode">
+            <button class="seg__btn is-active" data-mode="orbit">Orbit</button>
+            <button class="seg__btn" data-mode="spin">360°</button>
+            <button class="seg__btn" data-mode="walk">Walk</button>
+          </div>
+          <div class="seg" aria-label="Lighting">
+            <button class="seg__btn is-active" data-light="day">Day</button>
+            <button class="seg__btn" data-light="dusk">Dusk</button>
+            <button class="seg__btn" data-light="night">Night</button>
+          </div>
+          <button class="icon-btn" id="btn-labels" title="Toggle labels" aria-pressed="true">
+            Labels
+          </button>
+          <button class="icon-btn" id="btn-fullscreen" title="Fullscreen">⤢</button>
+        </div>
+
+        <div class="viewer__hint" id="walk-hint" hidden>
+          <strong>Click to look around</strong> · WASD / arrows to move · Shift to run · Esc to exit
+        </div>
+        <div class="viewer__badge" id="placeholder-badge" hidden>
+          Placeholder model: drop <code>mosque.glb</code> in <code>public/models/</code>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FEATURES ============ -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section__head reveal">
+          <p class="eyebrow">04 · Design</p>
+          <h2>Key features</h2>
+        </div>
+        <!-- TODO: replace with your real design features -->
+        <div class="features">
+          <article class="feature reveal">
+            <h3>Qibla wall &amp; mihrab</h3>
+            <p>How the building orients toward Mecca and how the mihrab is expressed.</p>
+          </article>
+          <article class="feature reveal">
+            <h3>The dome</h3>
+            <p>Whether and why we kept, reinterpreted, or removed the dome.</p>
+          </article>
+          <article class="feature reveal">
+            <h3>Minaret</h3>
+            <p>Its role as landmark and call to prayer in a contemporary context.</p>
+          </article>
+          <article class="feature reveal">
+            <h3>Courtyard (sahn)</h3>
+            <p>A shaded gathering space for ablution, community, and transition.</p>
+          </article>
+          <article class="feature reveal">
+            <h3>Women's prayer space</h3>
+            <p>Designed as an equal part of the hall, not an afterthought.</p>
+          </article>
+          <article class="feature reveal">
+            <h3>Materials &amp; light</h3>
+            <p>Brick, screens, and skylights that make light the main ornament.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PROCESS ============ -->
+    <section class="section section--tinted" id="process">
+      <div class="container">
+        <div class="section__head reveal">
+          <p class="eyebrow">05 · Process</p>
+          <h2>From sketch to model</h2>
+        </div>
+        <!-- TODO: swap these for real images in public/images/ -->
+        <div class="gallery">
+          <figure class="gallery__item reveal"><div class="ph">Sketch</div><figcaption>Early sketches</figcaption></figure>
+          <figure class="gallery__item reveal"><div class="ph">Plan</div><figcaption>Floor plan</figcaption></figure>
+          <figure class="gallery__item reveal"><div class="ph">Section</div><figcaption>Section</figcaption></figure>
+          <figure class="gallery__item reveal"><div class="ph">Model</div><figcaption>Physical / digital model</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TEAM ============ -->
+    <section class="section" id="team">
+      <div class="container">
+        <div class="section__head reveal">
+          <p class="eyebrow">06 · Team</p>
+          <h2>Who made this</h2>
+        </div>
+        <!-- TODO: add your group members -->
+        <div class="team">
+          <div class="member reveal"><div class="member__avatar">A</div><h3>Name</h3><p>Slides &amp; research</p></div>
+          <div class="member reveal"><div class="member__avatar">B</div><h3>Name</h3><p>3D model</p></div>
+          <div class="member reveal"><div class="member__avatar">C</div><h3>Name</h3><p>3D model</p></div>
+          <div class="member reveal"><div class="member__avatar">D</div><h3>Name</h3><p>Website</p></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="container footer__inner">
+        <p>ASIA 328 · Final Project · 2026</p>
+        <p><a href="#top">Back to top ↑</a></p>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
