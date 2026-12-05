@@ -2,3 +2,7 @@ node_modules
 dist
 .DS_Store
 .qodo
+public/models/*.zip
+public/models/*.obj
+public/models/*.mtl
+model-source/

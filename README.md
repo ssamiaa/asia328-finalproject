@@ -1,4 +1,4 @@
-# ASIA 328 Final Project: Mosque Architecture
+# Al-Muzn: ASIA 328 Final Project
 
 A website for our mosque design, inspired by women architects. Built with Vite + Three.js.
 
@@ -11,24 +11,28 @@ npm run dev
 
 Then open http://localhost:5173.
 
-## Adding the 3D model
+## Updating the 3D model
 
-1. Export the model as **glTF Binary (`.glb`)**.
-   - Blender: File → Export → glTF 2.0 → format "glTF Binary"
-   - SketchUp / Rhino: export to `.glb` (or `.fbx`/`.obj`, then convert in Blender)
-   - Model in **meters** if possible. The viewer guesses mm/cm, but meters is safest.
-   - Keep it under ~30 MB so it loads quickly.
-2. Save it as `public/models/mosque.glb`.
-3. Reload the page. The placeholder is replaced automatically.
+1. In SketchUp: File → Export → 3D Model → **OBJ**. Options: Swap YZ on, units **m**,
+   triangulate on, two-sided faces on, **edges off**, texture maps on.
+2. Unzip the export somewhere (keep the `.obj`, `.mtl` and texture folder together).
+3. Convert it:
 
-The entrance should face **+Z** (toward the default camera). Walk mode starts in front of it.
+   ```bash
+   npm run convert-model -- "path/to/model.obj" public/models/mosque.glb
+   ```
 
-## Hotspot labels
+## Design choices in the 3D tour
 
-Edit `src/hotspots.js`. To find a coordinate, hold **Alt/Option** and click the model.
-The position is printed in the browser console (right-click → Inspect → Console).
+Edit `src/features.js`: the title, text, which model parts light up, and the camera view
+for each choice. Part names come straight from the SketchUp model (e.g. `CH_Mihrab_Frame`).
 
 ## Where to edit content
 
-All text is in `index.html`. Look for `TODO` comments.
+All other text is in `index.html`.
 Images go in `public/images/` and are referenced as `/images/name.jpg`.
+
+## Hosting
+
+The site deploys to GitHub Pages automatically on every push to `main`
+(see `.github/workflows/deploy.yml`) and is served at https://masjidalmuzn.com.
