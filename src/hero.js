@@ -19,8 +19,11 @@ const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
  * Paint a strip of cloud banks. Each row is a line of overlapping puffs,
  * lit from above (light top, shadowed underside). Rows further down the list
  * are painted on top, so list them back to front.
+ *
+ * Puffs are soft-edged and slightly flattened, with smaller lumps on top, so
+ * the banks read as clouds rather than bubbles.
  */
-export function paintClouds({ w, h, seed, rows, base, fillFrom = null, blur = 1.5 }) {
+export function paintClouds({ w, h, seed, rows, base, fillFrom = null, blur = h / 240, feather = 0.28, puffy = 0 }) {
   const rand = seeded(seed);
   const c = document.createElement("canvas");
   c.width = w;
@@ -28,49 +31,76 @@ export function paintClouds({ w, h, seed, rows, base, fillFrom = null, blur = 1.
   const ctx = c.getContext("2d");
   if ("filter" in ctx) ctx.filter = `blur(${blur}px)`;
 
+  // a soft, flattened puff: solid in the middle, feathered at the edge
+  const softPuff = (o, x, y, r, squash) => {
+    for (const dx of [-w, 0, w]) {
+      // drawn three times so the strip tiles seamlessly
+      const cx = x + dx;
+      if (cx + r * squash < 0 || cx - r * squash > w) continue;
+      o.save();
+      o.translate(cx, y);
+      o.scale(squash, 1);
+      const g = o.createRadialGradient(0, 0, 0, 0, 0, r);
+      g.addColorStop(0, "rgba(0,0,0,1)");
+      g.addColorStop(1 - feather, "rgba(0,0,0,0.98)");
+      g.addColorStop(1 - feather * 0.36, "rgba(0,0,0,0.45)");
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      o.fillStyle = g;
+      o.fillRect(-r, -r, r * 2, r * 2);
+      o.restore();
+    }
+  };
+
   for (const row of rows) {
     const cy = row.y * h;
     const rMax = row.r[1] * h;
-    // 1. silhouette of the whole bank (puffs + a solid body underneath)
+    // 1. silhouette of the whole bank
     const off = document.createElement("canvas");
     off.width = w;
     off.height = h;
     const o = off.getContext("2d");
+    // solid body underneath, fading in so it never shows a hard top line
+    const body = o.createLinearGradient(0, cy - rMax * 0.1, 0, cy + rMax * 0.7);
+    body.addColorStop(0, "rgba(0,0,0,0)");
+    body.addColorStop(1, "rgba(0,0,0,1)");
+    o.fillStyle = body;
+    o.fillRect(0, cy - rMax * 0.1, w, h);
     const puffs = [];
     for (let i = 0; i < row.count; i++) {
-      const r = (row.r[0] + rand() * (row.r[1] - row.r[0])) * h;
+      const r = (row.r[0] + rand() * (row.r[1] - row.r[0])) * h * 1.25;
       const x = ((i + rand() * 0.9) / row.count) * w;
       const y = cy + (rand() - 0.5) * row.jitter * h;
-      puffs.push({ x, y, r });
-    }
-    o.fillStyle = "#000";
-    o.fillRect(0, cy, w, h - cy);
-    for (const p of puffs) {
-      for (const dx of [-w, 0, w]) {
-        // wrap around the edges so the strip tiles seamlessly
-        o.beginPath();
-        o.arc(p.x + dx, p.y, p.r, 0, Math.PI * 2);
-        o.fill();
+      // puffy (0..1) makes the puffs a little rounder, with bigger lumps on top
+      const squash = 1.25 + rand() * 0.5 - puffy * 0.2;
+      puffs.push({ x, y, r, squash });
+      softPuff(o, x, y, r, squash);
+      // smaller lumps along the upper edge break up the round outline
+      const lumps = 2 + Math.floor(rand() * 3);
+      for (let k = 0; k < lumps; k++) {
+        const a = Math.PI * (1.1 + rand() * 0.8); // upper half
+        const lr = r * (0.3 + puffy * 0.06 + rand() * 0.3);
+        softPuff(o, x + Math.cos(a) * r * squash * 0.75, y + Math.sin(a) * r * 0.6, lr, 1.1 + rand() * 0.4);
       }
     }
     // 2. one light-to-shadow gradient across the bank, so puffs merge into a mass
     o.globalCompositeOperation = "source-in";
-    const g = o.createLinearGradient(0, cy - rMax, 0, cy + rMax * 1.6);
+    const g = o.createLinearGradient(0, cy - rMax * 1.2, 0, cy + rMax * 1.6);
     g.addColorStop(0, rgb(row.light));
-    g.addColorStop(0.4, rgb(row.mid));
+    g.addColorStop(0.45, rgb(row.mid));
     g.addColorStop(1, rgb(row.shadow));
     o.fillStyle = g;
     o.fillRect(0, 0, w, h);
-    // 3. a soft sunlit highlight on each puff for volume
+    // 3. a faint sunlit glow on the bigger puffs for a little volume
     o.globalCompositeOperation = "source-atop";
     for (const p of puffs) {
+      if (p.r < rMax) continue;
       for (const dx of [-w, 0, w]) {
-        const hx = p.x + dx - p.r * 0.15, hy = p.y - p.r * 0.45;
-        const rg = o.createRadialGradient(hx, hy, 0, hx, hy, p.r * 0.95);
-        rg.addColorStop(0, rgb(row.light, 0.55));
+        const hx = p.x + dx, hy = p.y - p.r * 0.4;
+        const rg = o.createRadialGradient(hx, hy, 0, hx, hy, p.r * 1.2);
+        rg.addColorStop(0, rgb(row.light, 0.3));
         rg.addColorStop(1, rgb(row.light, 0));
         o.fillStyle = rg;
-        o.fillRect(hx - p.r, hy - p.r, p.r * 2, p.r * 2);
+        o.fillRect(hx - p.r * 1.2, hy - p.r * 1.2, p.r * 2.4, p.r * 2.4);
       }
     }
     ctx.globalAlpha = row.alpha;
@@ -79,6 +109,7 @@ export function paintClouds({ w, h, seed, rows, base, fillFrom = null, blur = 1.
   }
   if (fillFrom !== null) {
     // melt the bottom of the strip into the page colour
+    ctx.filter = "none";
     const g = ctx.createLinearGradient(0, fillFrom * h, 0, h);
     g.addColorStop(0, rgb(base, 0));
     g.addColorStop(0.6, rgb(base, 0.9));
@@ -131,7 +162,9 @@ export function initHero(hero) {
         h: 300,
         seed: 11,
         base: [150, 74, 92],
-        blur: 2.5,
+        blur: 0.8,
+        feather: 0.16,
+        puffy: 1,
         rows: [
           { y: 0.55, r: [0.06, 0.16], count: 46, jitter: 0.14, light: [255, 214, 170], mid: [236, 160, 140], shadow: [190, 104, 112], alpha: 0.5 },
           { y: 0.72, r: [0.07, 0.17], count: 40, jitter: 0.12, light: [250, 196, 160], mid: [214, 128, 124], shadow: [160, 80, 98], alpha: 0.7 },
@@ -143,10 +176,12 @@ export function initHero(hero) {
         h: 420,
         seed: 5,
         base: PLUM,
+        blur: 0.8,
+        feather: 0.16,
+        puffy: 1,
         fillFrom: 0.62,
         rows: [
-          { y: 0.3, r: [0.05, 0.12], count: 52, jitter: 0.12, light: [255, 230, 190], mid: [246, 176, 140], shadow: [200, 112, 110], alpha: 1 },
-          { y: 0.45, r: [0.06, 0.14], count: 44, jitter: 0.12, light: [252, 206, 162], mid: [222, 138, 120], shadow: [150, 74, 88], alpha: 1 },
+          { y: 0.45, r: [0.06, 0.14], count: 44, jitter: 0.12, light: [255, 226, 186], mid: [236, 160, 132], shadow: [150, 74, 88], alpha: 1 },
           { y: 0.6, r: [0.07, 0.15], count: 38, jitter: 0.1, light: [216, 152, 132], mid: [150, 80, 92], shadow: [86, 40, 56], alpha: 1 },
         ],
       });

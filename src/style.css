@@ -577,6 +577,10 @@ kbd {
 .card__inspo span { color: var(--gold-soft); font-weight: 600; }
 .card__text { font-size: 0.92rem; opacity: 0.9; }
 .card__nav { display: flex; gap: 8px; }
+/* if the card runs out of room, only the text scrolls: the buttons stay in view */
+.card:not([hidden]) { display: flex; flex-direction: column; overflow: hidden; }
+.card > * { flex: none; }
+.card > .card__text { flex: 0 1 auto; min-height: 3.2em; overflow-y: auto; }
 
 /* Design-choice strip (bottom) */
 .strip {
@@ -705,7 +709,9 @@ kbd {
   .intro h2 { font-size: 1.5rem; }
   .howto li:nth-child(3) { display: none; }
   .tools { top: auto; bottom: 108px; right: 12px; left: 12px; max-width: none; justify-content: center; }
-  .card { top: auto; left: 12px; right: 12px; bottom: 118px; width: auto; max-height: 42%; }
+  .card { top: auto; left: 12px; right: 12px; bottom: 118px; width: auto; max-height: min(calc(100% - 196px), max(52%, 380px)); padding: 18px 18px 16px; }
+  .card h3 { font-size: 1.65rem; }
+  .card__text { font-size: 0.88rem; line-height: 1.55; margin-bottom: 0.9em; }
   .strip { bottom: 12px; }
   .tile { width: 112px; }
   .controls { grid-template-columns: 1fr 1fr; }
@@ -714,6 +720,17 @@ kbd {
   .seg-wrap { position: static; }
   .hint { top: auto; bottom: calc(100% + 10px); right: auto; left: 50%; transform: translateX(-50%); animation: hint-fade 0.5s both; }
   .hint::before { display: none; }
+}
+
+/* Short, wide screens (phones held sideways): while a card is open it takes the
+   strip's place (Prev / Next still step through the choices) */
+@media (max-height: 520px) and (min-width: 761px) {
+  .card { top: 64px; width: min(360px, 48%); max-height: calc(100% - 64px - 12px); padding: 14px 18px 12px; }
+  .card h3 { font-size: 1.4rem; }
+  .card__num { font-size: 1rem; }
+  .card__text { font-size: 0.84rem; margin-bottom: 0.6em; }
+  .card > .card__text { min-height: 2.6em; }
+  .viewer.has-card .tools, .viewer.has-card .strip { display: none; }
 }
 
 /* ---------- Shared: big editorial headings, cloud strips ---------- */
@@ -742,6 +759,7 @@ kbd {
 #clouds-dusk { --dur: 200s; bottom: -2px; height: 202px; }
 .about__clouds { position: absolute; top: 0; left: 0; right: 0; height: 230px; overflow: hidden; pointer-events: none; }
 #clouds-about { --dur: 180s; top: 0; height: 230px; }
+.about > .container { position: relative; z-index: 1; }
 .about__head { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(32px, 6vw, 90px); align-items: end; }
 
 .big { font-family: var(--serif); font-size: clamp(1.4rem, 2.3vw, 1.8rem); line-height: 1.35; color: var(--plum); }
@@ -856,6 +874,7 @@ kbd {
 }
 @media (max-width: 560px) {
   .about { padding-top: 170px; }
+  .about__clouds, #clouds-about { height: 160px; }
   .name { flex-direction: column; align-items: flex-start; gap: 6px; }
   .process { grid-template-columns: 1fr; }
   .sketch--b .sketch__btn { transform: rotate(1.8deg); }

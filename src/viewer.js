@@ -327,6 +327,7 @@ export function initViewer({ root, panel }) {
       b.className = "pin";
       b.textContent = i + 1;
       b.title = f.title;
+      b.style.display = "none"; // shown once the first frame places it
       b.addEventListener("click", () => select(i));
       pinsEl.appendChild(b);
       pinEls.push(b);
