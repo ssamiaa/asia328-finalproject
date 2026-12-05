@@ -4,7 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Al-Muzn Mosque | ASIA 328</title>
-    <meta name="description" content="Al-Muzn, an ASIA 328 final project: a mosque designed by six students, explorable in 3D." />
+    <meta name="description" content="Al-Muzn, an ASIA 328 final project: a mosque our team designed, explorable in 3D." />
+    <meta property="og:title" content="Al-Muzn Mosque" />
+    <meta property="og:description" content="A mosque our team designed for ASIA 328. Explore it in 3D." />
+    <meta property="og:image" content="https://masjidalmuzn.com/images/hero.jpg" />
+    <meta property="og:url" content="https://masjidalmuzn.com/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" as="image" href="/images/mosque.webp" type="image/webp" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -30,32 +36,65 @@
     </header>
 
     <!-- ============ HERO ============ -->
+    <!-- Layers, back to front: sky, far clouds, giant title, mosque, near clouds.
+         Clouds are generated in src/hero.js; the mosque is a cutout render of our model. -->
     <section class="hero" id="top">
-      <div class="hero__bg" aria-hidden="true"></div>
-      <div class="hero__shade" aria-hidden="true"></div>
+      <div class="hero__layer hero__sky" aria-hidden="true">
+        <canvas class="hero__stars" id="hero-stars"></canvas>
+        <div class="hero__glow"></div>
+      </div>
+      <div class="hero__layer hero__layer--back" aria-hidden="true">
+        <div class="hero__clouds" id="clouds-back"></div>
+      </div>
 
-      <div class="hero__content">
-        <p class="eyebrow">ASIA 328 · Final Project</p>
-        <h1 class="hero__title" aria-label="Al-Muzn">Al<span class="hero__dash" aria-hidden="true"></span><em>Muzn</em></h1>
-        <p class="hero__name">
-          <span class="hero__arabic" lang="ar" dir="rtl">مسجد المزن</span>
-          <span class="hero__meaning">“The Rain Clouds”</span>
-        </p>
-        <p class="pill">Beauty · Heritage · Geometry</p>
-        <p class="hero__lede">
-          Our team designed Al-Muzn, a mosque that draws on centuries of Islamic architecture and the
-          women who helped shape it. Step inside and explore it, from the courtyard fountain to the mihrab.
-        </p>
-        <div class="hero__ctas">
-          <a class="btn" href="#explore">Explore in 3D</a>
-          <button class="btn btn--ghost" data-walk>Walk inside <kbd>WASD</kbd></button>
+      <div class="hero__layer hero__layer--title">
+        <p class="eyebrow hero__eyebrow">ASIA 328 · Final Project</p>
+        <h1 class="hero__title" aria-label="Al-Muzn">
+          <span aria-hidden="true"
+            ><span class="ch" style="--i: 0">A</span><span class="ch" style="--i: 1">l</span><span class="ch hero__dash" style="--i: 2"></span
+            ><em><span class="ch" style="--i: 3">M</span><span class="ch" style="--i: 4">u</span><span class="ch" style="--i: 5">z</span><span class="ch" style="--i: 6">n</span></em></span
+          >
+        </h1>
+      </div>
+
+      <div class="hero__layer hero__layer--mosque">
+        <div class="hero__mosque-in">
+          <img
+            class="hero__mosque"
+            src="/images/mosque.webp"
+            width="2200"
+            height="921"
+            alt="Our 3D model of Al-Muzn mosque at golden hour"
+            fetchpriority="high"
+          />
         </div>
       </div>
 
-      <div class="hero__foot">
-        <a href="#explore" class="hero__scroll"><span></span>Scroll</a>
-        <p class="hero__caption">Al-Muzn at golden hour, rendered from our SketchUp model</p>
+      <div class="hero__layer hero__layer--front" aria-hidden="true">
+        <div class="hero__clouds" id="clouds-front"></div>
       </div>
+
+      <div class="hero__content">
+        <div class="hero__intro">
+          <p class="hero__name">
+            <span class="hero__arabic" lang="ar" dir="rtl">مسجد المزن</span>
+            <span class="hero__meaning">“The Rain Clouds”</span>
+          </p>
+          <p class="hero__lede">
+            Our team designed Al-Muzn, a mosque that draws on centuries of Islamic architecture and the
+            women who helped shape it. Step inside and explore it, from the courtyard fountain to the mihrab.
+          </p>
+        </div>
+        <div class="hero__side">
+          <p class="hero__tagline">Beauty <i>·</i> Heritage <i>·</i> Geometry</p>
+          <div class="hero__ctas">
+            <a class="btn" href="#explore">Explore in 3D</a>
+            <button class="btn btn--ghost" data-walk>Walk inside <kbd>WASD</kbd></button>
+          </div>
+        </div>
+      </div>
+
+      <a href="#explore" class="hero__scroll" aria-label="Scroll to explore"><span></span></a>
     </section>
 
     <!-- ============ EXPLORE ============ -->
@@ -75,7 +114,7 @@
           <p class="eyebrow">Explore</p>
           <h2>Step inside our mosque</h2>
           <ul class="howto">
-            <li><span class="howto__ico">✥</span><span class="only-mouse">Drag to look around, scroll to zoom</span><span class="only-touch">Swipe sideways to spin, pinch to zoom</span></li>
+            <li><span class="howto__ico">✥</span><span class="only-mouse">Drag to look around. Pinch or <kbd data-zoomkey>Ctrl</kbd> + scroll to zoom</span><span class="only-touch">Swipe sideways to spin, pinch to zoom</span></li>
             <li><span class="howto__ico howto__ico--pin">1</span><span><span class="only-mouse">Click</span><span class="only-touch">Tap</span> a number, or any part of the mosque, to see a design choice</span></li>
             <li><span class="howto__ico">⌨</span><span>Press <strong>Walk</strong> to explore on foot with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span></li>
           </ul>
@@ -89,8 +128,8 @@
           </div>
           <div class="seg-wrap">
             <div class="seg" id="light-seg" aria-label="Time of day">
-              <button class="seg__btn is-active" data-light="day" title="Day">☀︎</button>
-              <button class="seg__btn" data-light="dusk" title="Golden hour">◐</button>
+              <button class="seg__btn" data-light="day" title="Day">☀︎</button>
+              <button class="seg__btn is-active" data-light="dusk" title="Golden hour">◐</button>
               <button class="seg__btn" data-light="night" title="Night">☾</button>
             </div>
             <button class="hint" id="light-hint" hidden>

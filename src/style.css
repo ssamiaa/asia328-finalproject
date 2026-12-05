@@ -134,110 +134,175 @@ p { margin: 0 0 1em; }
   .nav__cta { display: none; }
 }
 
-/* ---------- Hero: full-bleed render ---------- */
+/* ---------- Hero: the mosque among the rain clouds ----------
+   --t is the giant title size; the mosque is sized and placed from it so the
+   dome and minaret always overlap the lower half of the letters.
+   --px/--py (pointer, -1..1) and --s (scroll, 0..1) are set by src/hero.js. */
 .hero {
+  --t: min(19vw, 300px);
+  --top: clamp(92px, 13vh, 140px);
+  --h: calc(var(--top) + var(--t) * 1.3); /* horizon: where the mosque meets the clouds */
+  --px: 0;
+  --py: 0;
+  --s: 0;
   position: relative;
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+  /* tall enough that the text always sits below the bright cloud tops */
+  min-height: max(100svh, calc(var(--top) + var(--t) * 1.9 + 260px));
   color: var(--cream);
   background: var(--plum-deep);
   overflow: hidden;
   isolation: isolate;
 }
-.hero__bg {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  /* Anchored right so the mosque (right side of the image) is never cropped;
-     narrower screens trim the empty left side instead. */
-  background: url("/images/hero.jpg") 88% 55% / cover no-repeat;
-  animation: drift 30s ease-in-out infinite alternate;
-  transform-origin: 85% 60%;
-}
-@keyframes drift { from { transform: scale(1); } to { transform: scale(1.04); } }
-.hero__shade {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    linear-gradient(90deg, rgba(38, 19, 21, 0.97) 0%, rgba(38, 19, 21, 0.86) 28%, rgba(38, 19, 21, 0.35) 58%, rgba(38, 19, 21, 0.05) 80%),
-    linear-gradient(0deg, var(--plum-deep) 0%, rgba(38, 19, 21, 0) 28%),
-    linear-gradient(180deg, rgba(38, 19, 21, 0.6) 0%, rgba(38, 19, 21, 0) 22%);
-}
-.hero__content {
-  width: 100%;
-  max-width: var(--max);
-  margin: 0 auto;
-  padding: 120px var(--gutter) 120px;
-}
-.hero__content > * { max-width: 540px; }
-.hero__title { font-size: clamp(4rem, 11vw, 8rem); font-weight: 400; line-height: 0.92; margin-bottom: 0.28em; }
-.hero__title em { color: var(--gold-soft); }
-/* A straight dash drawn in CSS (the font's hyphen is slanted) */
-.hero__dash { display: inline-block; width: 0.26em; height: 0.05em; margin: 0 0.05em 0 0.03em; background: currentColor; vertical-align: 0.26em; border-radius: 1px; }
-.hero__name { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin: -0.2em 0 1.3rem; }
-.hero__arabic { font-family: "Amiri", serif; font-size: clamp(1.7rem, 3vw, 2.2rem); color: var(--cream); line-height: 1.2; }
-.hero__meaning { font-family: var(--serif); font-style: italic; font-size: 1.25rem; opacity: 0.8; }
-.hero__name { animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.12s both; }
-.pill {
-  display: inline-block;
-  background: var(--cream);
-  color: var(--plum-deep);
-  font-weight: 600;
-  font-size: 0.78rem;
-  padding: 6px 16px;
-  border-radius: 999px;
-  margin-bottom: 1.5rem;
-}
-.hero__lede { font-size: clamp(1rem, 1.6vw, 1.12rem); opacity: 0.88; margin-bottom: 2.1rem; }
-.hero__ctas { display: flex; gap: 12px; flex-wrap: wrap; }
-.hero__content > .eyebrow, .hero__title, .pill, .hero__lede, .hero__ctas { animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.hero__title { animation-delay: 0.08s; }
-.pill { animation-delay: 0.16s; }
-.hero__lede { animation-delay: 0.24s; }
-.hero__ctas { animation-delay: 0.32s; }
-@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+.hero__layer { position: absolute; inset: 0; pointer-events: none; will-change: transform; }
 
-.hero__foot {
+/* Sky */
+.hero__sky {
+  background: linear-gradient(
+    180deg,
+    #170d1d 0,
+    #2c1932 calc(var(--h) * 0.3),
+    #55294a calc(var(--h) * 0.62),
+    #a24f5a calc(var(--h) * 0.85),
+    #e08a61 calc(var(--h) * 0.97),
+    #f3b273 var(--h),
+    #c2685a calc(var(--h) + var(--t) * 0.35),
+    var(--plum-deep) calc(var(--h) + var(--t) * 0.9)
+  );
+  transform: translate3d(0, calc(var(--s) * 40vh), 0);
+  animation: hero-fade 1.4s ease both;
+}
+.hero__stars { position: absolute; inset: 0 0 45% 0; width: 100%; height: 55%; opacity: 0.8; animation: twinkle 5s ease-in-out infinite alternate; }
+@keyframes twinkle { to { opacity: 0.45; } }
+.hero__glow {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--h) - var(--t) * 0.2);
+  width: max(110vw, 900px);
+  aspect-ratio: 2.2;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(255, 205, 140, 0.7), rgba(255, 170, 110, 0.25) 45%, transparent 75%);
+  animation: glow 9s ease-in-out infinite alternate;
+}
+@keyframes glow { to { opacity: 0.75; transform: translate(-50%, -50%) scale(1.06); } }
+
+/* Clouds: a tileable strip that drifts sideways forever */
+.hero__clouds {
+  position: absolute;
+  left: 0;
+  width: calc(100% + var(--tile, 2000px) + 2px);
+  background-repeat: repeat-x;
+  background-size: auto 100%;
+  opacity: 0;
+  transition: opacity 1.6s ease;
+  animation: cloud-drift var(--dur, 120s) linear infinite;
+}
+.hero.clouds-ready .hero__clouds { opacity: 1; }
+@keyframes cloud-drift { to { transform: translate3d(calc(-1 * var(--tile, 2000px)), 0, 0); } }
+#clouds-back { --dur: 200s; top: calc(var(--top) + var(--t) * 0.55); height: calc(var(--t) * 1.4); }
+#clouds-front { --dur: 110s; top: calc(var(--top) + 1.6rem + var(--t) * 1); height: calc(var(--t) * 1.6); }
+/* solid page colour below the strip */
+#clouds-front::after { content: ""; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: 200vh; background: var(--plum-deep); }
+.hero__layer--back { transform: translate3d(calc(var(--px) * -8px), calc(var(--py) * -4px + var(--s) * 32vh), 0); }
+.hero__layer--front { transform: translate3d(calc(var(--px) * -40px), calc(var(--py) * -14px + var(--s) * -12vh), 0); }
+
+/* Giant title, behind the mosque */
+.hero__layer--title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: var(--top);
+  transform: translate3d(calc(var(--px) * -14px), calc(var(--py) * -8px + var(--s) * 26vh), 0);
+  opacity: calc(1 - var(--s) * 1.3);
+}
+.hero__eyebrow { margin: 0 0 0.6rem; text-align: center; animation: rise 1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s both; }
+.hero__title {
+  margin: 0;
+  font-size: var(--t);
+  font-weight: 400;
+  line-height: 0.8;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  text-shadow: 0 0.04em 0.25em rgba(38, 19, 21, 0.35);
+}
+.hero__title em { color: var(--gold-soft); }
+.hero__title .ch { display: inline-block; animation: letter 1.3s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(0.15s + var(--i) * 0.07s); }
+@keyframes letter { from { opacity: 0; transform: translateY(0.25em); filter: blur(12px); } }
+/* A straight dash drawn in CSS (the font's hyphen is slanted) */
+.hero__dash { width: 0.24em; height: 0.045em; margin: 0 0.05em 0 0.04em; background: currentColor; vertical-align: 0.24em; border-radius: 1px; }
+
+/* The mosque */
+.hero__layer--mosque { transform: translate3d(calc(var(--px) * -22px), calc(var(--py) * -10px + var(--s) * 14vh), 0) scale(calc(1 + var(--s) * 0.06)); }
+.hero__mosque-in {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--top) + 1.6rem + var(--t) * 0.36);
+  width: calc(var(--t) * 4.3);
+  /* the building sits left of centre in the image, so nudge it to the middle */
+  transform: translateX(-44%);
+  animation: mosque-in 1.8s cubic-bezier(0.16, 0.84, 0.24, 1) 0.35s both;
+}
+.hero__mosque {
+  display: block;
+  width: 100%;
+  height: auto;
+  animation: float 8s ease-in-out 2.2s infinite alternate;
+  /* fade the lawn corners at the sides so the mosque seems to emerge from the clouds */
+  -webkit-mask-image: linear-gradient(90deg, transparent 4%, #000 22%, #000 82%, transparent 98%);
+  mask-image: linear-gradient(90deg, transparent 4%, #000 22%, #000 82%, transparent 98%);
+}
+@keyframes mosque-in { from { opacity: 0; transform: translate(-44%, 70px) scale(0.96); } }
+@keyframes float { to { transform: translateY(-8px); } }
+
+/* Text along the bottom, over the darkest part of the clouds */
+.hero__content {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 26px;
+  bottom: 0;
   max-width: var(--max);
   margin: 0 auto;
-  padding: 0 var(--gutter);
+  padding: 0 var(--gutter) clamp(56px, 8vh, 84px);
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  font-size: 0.72rem;
+  gap: 32px;
+  animation: rise 1s cubic-bezier(0.2, 0.8, 0.2, 1) 1.1s both;
 }
-.hero__scroll { display: flex; align-items: center; gap: 10px; text-decoration: none; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.75; }
-.hero__scroll span { width: 1px; height: 38px; background: linear-gradient(var(--gold-soft), transparent); animation: pulse 2.4s ease-in-out infinite; }
+.hero__intro { max-width: 470px; }
+.hero__name { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin: 0 0 0.6rem; }
+.hero__arabic { font-family: "Amiri", serif; font-size: clamp(1.6rem, 2.6vw, 2rem); line-height: 1.2; }
+.hero__meaning { font-family: var(--serif); font-style: italic; font-size: 1.2rem; opacity: 0.85; }
+.hero__lede { margin: 0; font-size: 0.98rem; opacity: 0.88; }
+.hero__side { display: flex; flex-direction: column; align-items: flex-end; gap: 14px; }
+.hero__tagline { margin: 0; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold-soft); }
+.hero__tagline i { font-style: normal; opacity: 0.6; margin: 0 0.3em; }
+.hero__ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes hero-fade { from { opacity: 0; } }
+
+.hero__scroll { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); padding: 6px 10px; opacity: 0.7; }
+.hero__scroll span { display: block; width: 1px; height: 34px; background: linear-gradient(var(--gold-soft), transparent); animation: pulse 2.4s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: 0.3; transform: translateY(6px); } }
-.hero__caption { margin: 0; opacity: 0.55; font-style: italic; }
-/* Portrait screens (phones, tablets held upright): the whole mosque sits at
-   the top and the text below it, instead of cropping the wide render. */
+
+/* Portrait screens (phones, tablets held upright): bigger title and mosque,
+   text stacked underneath. */
 @media (max-aspect-ratio: 1/1) {
-  .hero { justify-content: flex-end; }
-  /* image is 165vw wide, so 82.5vw tall, starting 56px down */
-  .hero__bg {
-    --img-top: 56px;
-    background-position: 80% var(--img-top);
-    background-size: 165vw auto;
-    transform-origin: 70% 30%;
-    /* soften the top and bottom edges of the image into the page colour */
-    -webkit-mask-image: linear-gradient(transparent calc(var(--img-top) + 4px), #000 calc(var(--img-top) + 18vw), #000 calc(var(--img-top) + 58vw), transparent calc(var(--img-top) + 82vw));
-    mask-image: linear-gradient(transparent calc(var(--img-top) + 4px), #000 calc(var(--img-top) + 18vw), #000 calc(var(--img-top) + 58vw), transparent calc(var(--img-top) + 82vw));
+  .hero {
+    --t: min(25vw, 230px);
+    --top: clamp(84px, 11vh, 120px);
+    --h: calc(var(--top) + var(--t) * 1.55);
+    min-height: 0;
   }
-  .hero__shade {
-    background:
-      linear-gradient(0deg, var(--plum-deep) 0%, rgba(38, 19, 21, 0.9) 45%, rgba(38, 19, 21, 0.2) 75%),
-      linear-gradient(180deg, rgba(38, 19, 21, 0.6) 0%, rgba(38, 19, 21, 0) 20%);
-  }
-  .hero__content { padding-bottom: 90px; }
-  .hero__caption { display: none; }
+  /* text flows right under the clouds instead of being pinned to the bottom */
+  .hero__content { position: relative; margin-top: calc(var(--top) + 1.6rem + var(--t) * 2.6); }
+  .hero__mosque-in { width: calc(var(--t) * 5.4); }
+  #clouds-front { top: calc(var(--top) + 1.6rem + var(--t) * 1.19); height: calc(var(--t) * 2.2); }
+  .hero__content { flex-direction: column; align-items: flex-start; gap: 18px; padding-bottom: 72px; }
+  .hero__side { align-items: flex-start; flex-direction: column-reverse; }
+}
+@media (max-width: 520px) {
+  .hero__lede { font-size: 0.92rem; }
+  .hero__ctas .btn { padding: 12px 22px; }
 }
 
 .btn {
@@ -348,6 +413,28 @@ kbd {
   background: transparent;
   border: 1px solid rgba(244, 236, 223, 0.2);
 }
+/* "How to zoom" hint, shown when someone scrolls over the model */
+.viewer__zoomhint {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 4;
+  transform: translate(-50%, -50%) scale(0.96);
+  padding: 11px 20px;
+  border-radius: 999px;
+  background: rgba(38, 19, 21, 0.82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--cream);
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s, transform 0.25s;
+}
+.viewer__zoomhint.is-on { opacity: 1; transform: translate(-50%, -50%); }
+
 /* "Try other lighting" hint */
 .seg-wrap { position: relative; }
 .seg.is-hinted { animation: seg-pulse 1.8s ease-out infinite; }
@@ -684,7 +771,8 @@ kbd {
 .reveal.is-visible { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; transform: none; transition: none; }
-  .hero__bg, .hero__scroll span, .hero__content > * { animation: none !important; }
+  .hero *, .hero__layer, .hero__clouds { animation: none !important; transition: none !important; }
+  .hero__layer { transform: none !important; opacity: 1 !important; }
   .hint, .hint__dot, .seg.is-hinted { animation: none !important; }
   html { scroll-behavior: auto; }
 }

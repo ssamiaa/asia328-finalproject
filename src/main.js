@@ -1,5 +1,8 @@
 import { initViewer } from "./viewer.js";
 import { features } from "./features.js";
+import { initHero } from "./hero.js";
+
+initHero(document.getElementById("top"));
 
 // ---------- Nav ----------
 const nav = document.querySelector(".nav");

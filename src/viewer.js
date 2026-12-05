@@ -107,6 +107,30 @@ export function initViewer({ root, panel }) {
   // viewer never traps you). Sideways swipes spin the model; pinch zooms.
   if (matchMedia("(pointer: coarse)").matches) canvas.style.touchAction = "pan-y";
 
+  // Mouse wheel / trackpad: plain scrolling always scrolls the page, so the
+  // viewer never traps you. Zooming needs a trackpad pinch (browsers send it as
+  // ctrl + wheel) or ⌘/Ctrl + scroll; a hint says so when you scroll over it.
+  const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  const zoomKey = isMac ? "⌘" : "Ctrl";
+  root.querySelectorAll("[data-zoomkey]").forEach((el) => (el.textContent = zoomKey));
+  const zoomHint = document.createElement("div");
+  zoomHint.className = "viewer__zoomhint";
+  zoomHint.innerHTML = `Pinch, or hold <kbd>${zoomKey}</kbd> and scroll, to zoom`;
+  root.appendChild(zoomHint);
+  let zoomHintTimer;
+  root.addEventListener(
+    "wheel",
+    (e) => {
+      if (e.ctrlKey || e.metaKey) return; // let the orbit controls zoom
+      e.stopPropagation(); // keep it from the orbit controls; the page scrolls as normal
+      if (e.target !== canvas || mode !== "orbit") return;
+      zoomHint.classList.add("is-on");
+      clearTimeout(zoomHintTimer);
+      zoomHintTimer = setTimeout(() => zoomHint.classList.remove("is-on"), 1300);
+    },
+    { capture: true }
+  );
+
   const walk = new PointerLockControls(camera, canvas);
   const keys = new Set();
   const raycaster = new THREE.Raycaster();
@@ -115,7 +139,7 @@ export function initViewer({ root, panel }) {
   let mode = "orbit";
   let focus = null; // index into features
   let roofOff = false;
-  let lightName = "day";
+  let lightName = "dusk";
   let fly = null;
   let running = false;
   const clock = new THREE.Clock();
@@ -580,8 +604,14 @@ export function initViewer({ root, panel }) {
       orbit,
       getFly: () => fly,
       // Render one still frame at a given size and return it as a JPEG data URL.
-      capture({ pos, target, light = "dusk", w = 2400, h = 1350, fov = 40 }) {
+      // cutout: true renders the model alone on a transparent background (WebP),
+      // by rendering on black and on white and recovering the alpha from the difference.
+      capture({ pos, target, light = "dusk", w = 2400, h = 1350, fov = 40, cutout = false }) {
         setLighting(light);
+        if (cutout) {
+          ground.visible = false;
+          scene.fog = null;
+        }
         camera.position.set(...pos);
         orbit.target.set(...target);
         camera.lookAt(...target);
@@ -591,11 +621,37 @@ export function initViewer({ root, panel }) {
         camera.aspect = w / h;
         camera.fov = fov;
         camera.updateProjectionMatrix();
-        renderer.render(scene, camera);
-        const url = canvas.toDataURL("image/jpeg", 0.86);
+        let url;
+        if (cutout) {
+          const grab = (color) => {
+            scene.background = new THREE.Color(color);
+            renderer.render(scene, camera);
+            const c = document.createElement("canvas");
+            c.width = w;
+            c.height = h;
+            const x = c.getContext("2d");
+            x.drawImage(canvas, 0, 0);
+            return { c, x, d: x.getImageData(0, 0, w, h) };
+          };
+          const B = grab(0x000000), W = grab(0xffffff);
+          const out = B.x.createImageData(w, h);
+          for (let i = 0; i < out.data.length; i += 4) {
+            const diff = (W.d.data[i] - B.d.data[i] + W.d.data[i + 1] - B.d.data[i + 1] + W.d.data[i + 2] - B.d.data[i + 2]) / 3;
+            const a = Math.max(0, Math.min(255, 255 - diff));
+            for (let k = 0; k < 3; k++) out.data[i + k] = a ? Math.min(255, (B.d.data[i + k] * 255) / a) : 0;
+            out.data[i + 3] = a;
+          }
+          B.x.putImageData(out, 0, 0);
+          url = B.c.toDataURL("image/webp", 0.9);
+          ground.visible = true;
+        } else {
+          renderer.render(scene, camera);
+          url = canvas.toDataURL("image/jpeg", 0.86);
+        }
         camera.fov = oldFov;
         renderer.setPixelRatio(pr);
         resize();
+        if (cutout) setLighting(light); // restore sky + fog
         return url;
       },
     };
