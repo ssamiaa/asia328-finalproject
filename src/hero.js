@@ -20,7 +20,7 @@ const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
  * lit from above (light top, shadowed underside). Rows further down the list
  * are painted on top, so list them back to front.
  */
-function paintClouds({ w, h, seed, rows, base, fillFrom = null, blur = 1.5 }) {
+export function paintClouds({ w, h, seed, rows, base, fillFrom = null, blur = 1.5 }) {
   const rand = seeded(seed);
   const c = document.createElement("canvas");
   c.width = w;
@@ -89,7 +89,7 @@ function paintClouds({ w, h, seed, rows, base, fillFrom = null, blur = 1.5 }) {
   return c;
 }
 
-function applyStrip(el, canvas) {
+export function applyStrip(el, canvas) {
   el.style.backgroundImage = `url(${canvas.toDataURL("image/webp", 0.92)})`;
   const setTile = () => {
     const tile = el.clientHeight * (canvas.width / canvas.height);
@@ -99,7 +99,7 @@ function applyStrip(el, canvas) {
   return setTile;
 }
 
-function paintStars(canvas) {
+export function paintStars(canvas) {
   const r = canvas.getBoundingClientRect();
   const dpr = Math.min(devicePixelRatio, 2);
   canvas.width = r.width * dpr;

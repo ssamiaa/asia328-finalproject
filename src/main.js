@@ -1,6 +1,6 @@
 import { initViewer } from "./viewer.js";
 import { features } from "./features.js";
-import { initHero } from "./hero.js";
+import { initHero, paintClouds, applyStrip, paintStars } from "./hero.js";
 
 initHero(document.getElementById("top"));
 
@@ -133,3 +133,79 @@ const spy = new IntersectionObserver(
   { rootMargin: "-45% 0px -50% 0px" }
 );
 ["top", "explore", "about", "team"].forEach((id) => spy.observe($(id)));
+
+// ---------- Sketch lightbox ----------
+const lightbox = $("lightbox");
+document.querySelectorAll(".sketch__btn").forEach((b) =>
+  b.addEventListener("click", () => {
+    $("lightbox-img").src = b.dataset.full;
+    $("lightbox-img").alt = b.querySelector("img").alt;
+    lightbox.showModal();
+  })
+);
+$("lightbox-close").addEventListener("click", () => lightbox.close());
+lightbox.addEventListener("click", (e) => e.target === lightbox && lightbox.close());
+
+// ---------- Clouds and stars for the lower sections (painted when near) ----------
+const PLUM = [38, 19, 21];
+const CREAM = [244, 236, 223];
+const lazyPaint = (el, paint) => {
+  const io2 = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    io2.disconnect();
+    paint();
+  }, { rootMargin: "400px" });
+  io2.observe(el);
+};
+const strips = [];
+lazyPaint($("about"), () => {
+  const c = paintClouds({
+    w: 2600,
+    h: 300,
+    seed: 23,
+    base: CREAM,
+    fillFrom: 0.62,
+    rows: [
+      { y: 0.4, r: [0.06, 0.15], count: 46, jitter: 0.12, light: [255, 226, 200], mid: [232, 196, 182], shadow: [196, 150, 150], alpha: 0.9 },
+      { y: 0.56, r: [0.07, 0.16], count: 42, jitter: 0.12, light: [255, 249, 238], mid: [246, 236, 222], shadow: [224, 206, 190], alpha: 1 },
+      { y: 0.72, r: [0.07, 0.15], count: 38, jitter: 0.1, light: [255, 251, 243], mid: CREAM, shadow: [232, 220, 204], alpha: 1 },
+    ],
+  });
+  strips.push(applyStrip($("clouds-about"), c));
+  // dusk clouds at the bottom of the section, melting into the night
+  const d = paintClouds({
+    w: 2600,
+    h: 260,
+    seed: 41,
+    base: [18, 10, 21],
+    fillFrom: 0.6,
+    rows: [
+      { y: 0.42, r: [0.06, 0.15], count: 46, jitter: 0.12, light: [236, 186, 176], mid: [178, 118, 132], shadow: [104, 62, 90], alpha: 0.95 },
+      { y: 0.6, r: [0.07, 0.16], count: 40, jitter: 0.12, light: [150, 104, 134], mid: [84, 50, 80], shadow: [34, 20, 38], alpha: 1 },
+    ],
+  });
+  strips.push(applyStrip($("clouds-dusk"), d));
+});
+lazyPaint(document.querySelector(".night"), () => {
+  const c = paintClouds({
+    w: 2400,
+    h: 300,
+    seed: 31,
+    base: [58, 31, 48],
+    fillFrom: 0.6,
+    rows: [
+      { y: 0.38, r: [0.06, 0.15], count: 44, jitter: 0.12, light: [140, 110, 160], mid: [96, 70, 112], shadow: [64, 40, 72], alpha: 1 },
+      { y: 0.55, r: [0.07, 0.16], count: 40, jitter: 0.12, light: [116, 84, 128], mid: [80, 52, 88], shadow: [58, 31, 48], alpha: 1 },
+    ],
+  });
+  strips.push(applyStrip($("clouds-night"), c));
+  paintStars($("night-stars"));
+});
+let rt;
+addEventListener("resize", () => {
+  clearTimeout(rt);
+  rt = setTimeout(() => {
+    strips.forEach((f) => f());
+    if (strips.length > 1) paintStars($("night-stars"));
+  }, 150);
+});

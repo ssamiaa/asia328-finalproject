@@ -209,71 +209,95 @@
       </div>
     </section>
 
-    <!-- ============ ABOUT ============ -->
-    <section class="section" id="about">
+    <!-- ============ THE MOSQUE ============ -->
+    <section class="about" id="about">
+      <!-- cream clouds rising out of the 3D viewer -->
+      <div class="about__clouds" aria-hidden="true"><div class="cloud-strip" id="clouds-about"></div></div>
+
       <div class="container">
-        <div class="about reveal">
-          <div>
-            <p class="eyebrow">The Mosque</p>
-            <h2>Heritage, rebuilt in light</h2>
+        <header class="about__head">
+          <div class="reveal">
+            <p class="eyebrow">Behind the design</p>
+            <h2 class="display">Heritage,<br />rebuilt in <em>light</em></h2>
           </div>
-          <div>
-            <p class="big">
-              Our design brings together centuries of mosque architecture: zellige tilework, a fountain
-              courtyard and a square minaret, gathered beneath a dome made of glass.
-            </p>
-            <p>
-              A central prayer hall faces the qibla. In front of it, a courtyard with a fountain and
-              reflecting pools joins two mirrored prayer wings, one for men and one for women, each with its
-              own entrance and wudu rooms. Gardens and shaded pergolas wrap the whole site.
-            </p>
-            <p class="inspired">
-              <span class="eyebrow">The name</span>
-              <span class="arabic-inline" lang="ar" dir="rtl">المزن</span> <em>Al-Muzn</em> means “the rain
-              clouds.” The word appears in the Quran (56:68–69), which asks who sends down the water we drink
-              from the rain clouds, a reminder that rain is a gift. We chose it for a mosque in Vancouver, a
-              city shaped by rain, forests and green.
-            </p>
+          <div class="about__story reveal">
+            <div class="name">
+              <p class="name__arabic" lang="ar" dir="rtl">المزن</p>
+              <div>
+                <p class="eyebrow">The name</p>
+                <p class="name__latin"><em>Al-Muzn</em>, the rain clouds</p>
+                <p class="name__text">
+                  The word appears in the Quran (56:68–69), which asks who sends down the water we drink
+                  from the rain clouds, a reminder that rain is a gift. We chose it for a mosque in Vancouver,
+                  a city shaped by rain, forests and green.
+                </p>
+              </div>
+            </div>
             <p class="inspired">
               <span class="eyebrow">Among our inspirations</span>
               The many women who have shaped mosque architecture, from Fatima al-Fihri, who founded
               Al-Qarawiyyin in Fez, to contemporary architects like Sumaya Dabbagh.
             </p>
           </div>
-        </div>
+        </header>
 
-        <div class="sketches">
-          <figure class="reveal">
-            <img src="/images/sketch-2.jpg" alt="Hand-drawn floor plan of the mosque" loading="lazy" />
-            <figcaption>Early sketch: plan</figcaption>
+        <div class="process">
+          <div class="process__head reveal">
+            <p class="eyebrow">Process</p>
+            <h3>From sketch to model</h3>
+            <p>Before the 3D model, we worked it out by hand. Click a sketch to see it up close.</p>
+          </div>
+          <figure class="sketch sketch--a reveal">
+            <button class="sketch__btn" data-full="/images/sketch-2.jpg" aria-label="Enlarge the plan sketch">
+              <img src="/images/sketch-2.jpg" alt="Hand-drawn floor plan of the mosque" loading="lazy" />
+            </button>
+            <figcaption>The plan</figcaption>
           </figure>
-          <figure class="reveal">
-            <img src="/images/sketch-1.jpg" alt="Hand-drawn elevations and details of the mosque" loading="lazy" />
-            <figcaption>Early sketch: elevations &amp; details</figcaption>
+          <figure class="sketch sketch--b reveal">
+            <button class="sketch__btn" data-full="/images/sketch-1.jpg" aria-label="Enlarge the elevations sketch">
+              <img src="/images/sketch-1.jpg" alt="Hand-drawn elevations and details of the mosque" loading="lazy" />
+            </button>
+            <figcaption>Elevations &amp; details</figcaption>
           </figure>
         </div>
       </div>
+      <div class="about__clouds about__clouds--bottom" aria-hidden="true"><div class="cloud-strip" id="clouds-dusk"></div></div>
     </section>
 
-    <!-- ============ TEAM ============ -->
-    <section class="section section--maroon" id="team">
-      <div class="container">
-        <p class="eyebrow">The Team</p>
-        <h2>Who made this</h2>
-        <ul class="team">
-          <li><span class="badge">A</span>Alaa</li>
-          <li><span class="badge">D</span>Diyar</li>
-          <li><span class="badge">M</span>Mariam</li>
-          <li><span class="badge">R</span>Reem</li>
-          <li><span class="badge">S</span>Samia</li>
-          <li><span class="badge">Z</span>Zan</li>
+    <!-- ============ NIGHT: name, team, footer ============ -->
+    <div class="night">
+      <canvas class="night__stars" id="night-stars" aria-hidden="true"></canvas>
+
+      <section class="crew" id="team">
+        <p class="eyebrow reveal">The Team</p>
+        <h2 class="display display--night reveal">The people behind <em>Al-Muzn</em></h2>
+        <ul class="team reveal">
+          <li style="--i: 0"><span class="badge">A</span>Alaa</li>
+          <li style="--i: 1"><span class="badge">D</span>Diyar</li>
+          <li style="--i: 2"><span class="badge">M</span>Mariam</li>
+          <li style="--i: 3"><span class="badge">R</span>Reem</li>
+          <li style="--i: 4"><span class="badge">S</span>Samia</li>
+          <li style="--i: 5"><span class="badge">Z</span>Zan</li>
         </ul>
-      </div>
-    </section>
+      </section>
 
-    <footer class="footer">
-      <p>Al-Muzn · ASIA 328 Final Project · 2026</p>
-    </footer>
+      <!-- bookend to the hero: the same mosque, now at night -->
+      <div class="night__scene" aria-hidden="true">
+        <img class="night__mosque" src="/images/mosque-night.webp" alt="" width="1600" height="670" loading="lazy" />
+        <div class="cloud-strip" id="clouds-night"></div>
+      </div>
+
+      <footer class="footer">
+        <p>Al-Muzn <span class="star" aria-hidden="true"></span> ASIA 328 Final Project <span class="star" aria-hidden="true"></span> 2026</p>
+        <a href="#top">Back to the top ↑</a>
+      </footer>
+    </div>
+
+    <!-- full-size sketch viewer -->
+    <dialog class="lightbox" id="lightbox" aria-label="Sketch">
+      <img id="lightbox-img" alt="" />
+      <button class="lightbox__close" id="lightbox-close" aria-label="Close">×</button>
+    </dialog>
 
     <script type="module" src="/src/main.js"></script>
   </body>
